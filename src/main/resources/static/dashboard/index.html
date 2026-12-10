@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOAPI2+ Integrated Security Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>VOAPI2+ Security Dashboard</h1>
+        <p>Intelligent REST API Security Testing and Real-Time Threat Monitoring</p>
+    </div>
+    <span id="connectionStatus" class="status">Not connected</span>
+</header>
+
+<main class="container">
+
+    <!-- Authentication -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Dashboard Authentication</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="jwtToken">JWT Access Token</label>
+                <input type="password" id="jwtToken"
+                       placeholder="Paste your valid JWT token">
+            </div>
+        </div>
+        <p id="authMessage" class="message">
+            Enter your JWT token to access protected dashboard operations.
+        </p>
+    </section>
+
+    <!-- Target Configuration -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>1. API Target Configuration</h2>
+            <button type="button" id="loadTargetsButton" class="secondary-button">
+                Load Registered Targets
+            </button>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="targetName">Target Name</label>
+                <input type="text" id="targetName"
+                       placeholder="Enter API target name">
+            </div>
+
+            <div class="form-group">
+                <label for="targetType">Target Type</label>
+                <select id="targetType">
+                    <option value="LOCAL">LOCAL</option>
+                    <option value="EXTERNAL">EXTERNAL</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="baseUrl">API Base URL</label>
+                <input type="url" id="baseUrl"
+                       placeholder="http://localhost:8080 or https://api.example.com">
+            </div>
+
+            <div class="form-group full-width">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="authorizedToTest">
+                    I confirm that I am authorized to test this external API.
+                </label>
+            </div>
+        </div>
+
+        <p class="hint">
+            External targets require HTTPS and explicit authorization.
+            Only test APIs you own or have permission to assess.
+        </p>
+    </section>
+
+    <!-- Specification -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>2. API Specification Input</h2>
+        </div>
+
+        <div class="form-group">
+            <label for="specificationFile">Upload OpenAPI JSON or YAML</label>
+            <input type="file" id="specificationFile"
+                   accept=".json,.yaml,.yml,.txt">
+        </div>
+
+        <div class="form-group">
+            <label for="specification">OpenAPI Specification</label>
+            <textarea id="specification" rows="12"
+                      placeholder="Paste your OpenAPI JSON or YAML specification here..."></textarea>
+        </div>
+
+        <div class="button-row">
+            <button type="button" id="analyzeSpecificationButton">
+                Analyze Specification
+            </button>
+            <button type="button" id="registerTargetButton" disabled>
+                Register API Target
+            </button>
+        </div>
+
+        <p id="specificationMessage" class="message">
+            Upload or paste an OpenAPI specification to begin.
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Path</th>
+                        <th>Method</th>
+                        <th>Operation</th>
+                        <th>Security Critical</th>
+                    </tr>
+                </thead>
+                <tbody id="endpointsTable">
+                    <tr>
+                        <td colspan="4">No endpoints analyzed yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Shared target selection -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>3. Select API Target</h2>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="targetSelector">Registered API Target</label>
+                <select id="targetSelector">
+                    <option value="">Load and select an API target</option>
+                </select>
+            </div>
+        </div>
+
+        <p id="targetMessage" class="message">
+            Select a registered target before running security tests.
+        </p>
+        <div id="targetDetails" class="result-panel">
+            No target selected.
+        </div>
+    </section>
+
+    <!-- Vulnerability testing -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>4. Vulnerability Testing</h2>
+        </div>
+
+        <div class="form-group">
+            <label for="endpointSelector">Analyzed API Endpoint</label>
+            <select id="endpointSelector">
+                <option value="">Analyze a specification first</option>
+            </select>
+        </div>
+
+        <button type="button" id="runVulnerabilityButton" disabled>
+            Run Vulnerability Tests
+        </button>
+
+        <p id="vulnerabilityMessage" class="message">
+            Select a registered target and analyzed endpoint.
+        </p>
+
+        <div id="vulnerabilityResults" class="result-panel">
+            No vulnerability test results yet.
+        </div>
+    </section>
+
+    <!-- Stateful execution -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>5. Stateful API Execution</h2>
+        </div>
+
+        <p class="hint">
+            Executes a GET collection endpoint followed by a GET detail endpoint
+            using the selected target's registered OpenAPI specification.
+        </p>
+
+        <button type="button" id="runStatefulButton" disabled>
+            Execute Stateful Sequence
+        </button>
+
+        <p id="statefulMessage" class="message">
+            Select a target to execute its stateful sequence.
+        </p>
+
+        <div id="statefulResults" class="result-panel">
+            No stateful execution results yet.
+        </div>
+    </section>
+
+    <!-- Summary -->
+    <section class="summary">
+        <article class="card">
+            <p>Total Traffic Records</p>
+            <h2 id="totalRecords">0</h2>
+        </article>
+
+        <article class="card">
+            <p>Detected Threats</p>
+            <h2 id="threatCount">0</h2>
+        </article>
+
+        <article class="card">
+            <p>Blocked Requests</p>
+            <h2 id="blockedCount">0</h2>
+        </article>
+
+        <article class="card">
+            <p>High-Risk Events (Score ≥ 8)</p>
+            <h2 id="highRiskCount">0</h2>
+        </article>
+    </section>
+
+    <!-- Alerts -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>6. Security Alerts</h2>
+            <span id="alertCount">0 alerts</span>
+        </div>
+
+        <p id="alertMessage">Load traffic to view security alerts.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Traffic ID</th>
+                        <th>Threat</th>
+                        <th>Endpoint</th>
+                        <th>HTTP Status</th>
+                        <th>Risk Score</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody id="alertsTable">
+                    <tr>
+                        <td colspan="6">No alerts loaded yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Monitoring -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>7. Real-Time Traffic Monitoring</h2>
+            <button type="button" id="refreshButton">Refresh Traffic</button>
+        </div>
+
+        <div class="traffic-controls">
+            <div class="form-group">
+                <label for="threatFilter">Filter by Threat</label>
+                <select id="threatFilter">
+                    <option value="ALL">All Threats</option>
+                    <option value="BOLA">BOLA</option>
+                    <option value="JWT_MISUSE">JWT Misuse</option>
+                    <option value="EXCESSIVE_REQUEST_RATE">Excessive Request Rate</option>
+                    <option value="SQL Injection">SQL Injection</option>
+                    <option value="Cross-Site Scripting (XSS)">Cross-Site Scripting (XSS)</option>
+                    <option value="Path Traversal">Path Traversal</option>
+                    <option value="NORMAL">Normal Traffic</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="directionFilter">Traffic Direction</label>
+                <select id="directionFilter">
+                    <option value="ALL">All Directions</option>
+                    <option value="INBOUND">Inbound</option>
+                    <option value="OUTBOUND">Outbound</option>
+                </select>
+            </div>
+        </div>
+
+        <p id="message">Load traffic to view monitoring records.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Direction</th>
+                        <th>Target ID</th>
+                        <th>Target Type</th>
+                        <th>Endpoint</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Threat Type</th>
+                        <th>Risk Score</th>
+                        <th>ML Prediction</th>
+                    </tr>
+                </thead>
+                <tbody id="trafficTable">
+                    <tr>
+                        <td colspan="10">No traffic data loaded yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Report -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>8. Security Report</h2>
+            <button type="button" id="downloadReportButton" disabled>
+                Download Security Report
+            </button>
+        </div>
+
+        <p id="reportMessage">
+            Load traffic records to generate a security report.
+        </p>
+
+        <div id="reportSummary">
+            <p>Security report not generated yet.</p>
+        </div>
+    </section>
+
+    <footer>
+        VOAPI2+ | Integrated REST API Security Testing and Monitoring
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
